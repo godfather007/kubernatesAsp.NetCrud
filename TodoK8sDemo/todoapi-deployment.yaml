@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todoapi-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: todoapi
+  template:
+    metadata:
+      labels:
+        app: todoapi
+    spec:
+      containers:
+        - name: todoapi
+          image: todoapi:local   # local image tag
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: 1000m
+              memory: 2Gi
+          ports:
+            - containerPort: 80
+          env:
+            - name: SQL_SERVER
+              value: "mssql-service"
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Development
+            - name: SQL_DB
+              value: "TodoDb"
+            - name: SQL_USER
+              value: "sa"
+            - name: SQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mssql-secret
+                  key: SQL_PASSWORD
